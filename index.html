@@ -6,12 +6,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="styles.css?v=20261106-3"><link rel="stylesheet" href="optimizer.css?v=20261106-3">
+  <link rel="stylesheet" href="styles.css?v=20261208-1"><link rel="stylesheet" href="optimizer.css?v=20261208-1"><link rel="stylesheet" href="meals.css?v=20261208-1">
 </head>
 <body>
   <header class="topbar"><a class="brand" href="#"><span class="brand-mark"><i></i><i></i><i></i></span><span>RESILIENCE<br>WITHIN REACH</span></a><div class="top-meta"><span class="live-dot"></span> HUB NETWORK PLANNER <span class="divider">/</span> PROTOTYPE</div></header>
   <main>
-    <section class="hero"><div><p class="eyebrow">COMMUNITY ACCESS, MADE VISIBLE</p><h1>Build a network<br>that <em>reaches</em> people.</h1><p class="hero-copy">Explore candidate hubs and see who can reach them across your city.</p></div><div class="hero-art" aria-hidden="true"><div class="sun"></div><div class="cloud"><b></b><b></b><b></b><b></b></div><div class="skyline"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></section>
+    <section class="hero"><div><p class="eyebrow">COMMUNITY ACCESS, MADE VISIBLE</p><h1>Build a network<br>that <em>reaches</em> people.</h1><p class="hero-copy">Explore candidate hubs, see who can reach them across your city, and plan the plant-based meals each hub will serve.</p></div><div class="hero-art" aria-hidden="true"><div class="sun"></div><div class="cloud"><b></b><b></b><b></b><b></b></div><div class="skyline"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></section>
 
     <section class="controls" aria-label="Network settings">
       <label class="city-picker"><span class="control-label">YOUR CITY</span><select id="citySelect"><option>Asheville</option><option>Greenville</option><option>Lumberton</option><option>Rocky Mount</option></select></label>
@@ -53,10 +53,41 @@
           <article class="detail-card"><div class="detail-head"><div><p class="eyebrow">TRAVEL TIME</p><h3>Time to nearest selected hub</h3></div></div><div class="histogram"><div class="histogram-body"><span class="axis-y">NUMBER OF PEOPLE</span><div class="spark-y"><span id="timeHistYMax">—</span><span id="timeHistYMid">—</span><span>0</span></div><div id="timeSpark" class="spark"></div></div><div class="histogram-ticks"><span>0</span><span id="timeHistXMax">—</span></div><div class="axis-x" id="timeAxisLabel">WALKING TIME TO NEAREST HUB</div></div><div class="chart-note">Population-weighted distribution of travel time to the fastest selected hub.</div></article>
         </div>
       </section>
-      <div class="notice"><span>✳</span><p><strong>Screening estimate.</strong> Results use prepared Census, ACS, heat, flood, walking, and scheduled-transit data. Compare scenarios here, then validate with local partners.</p></div>
+
+      <section class="analytics-section meals-section" id="mealsSection">
+        <div class="analytics-head"><div><p class="eyebrow">05 / PLANT-BASED MEALS</p><h2>What will each hub serve?</h2><p class="meals-lede">Every hub serves a plant-based menu by default: shelf-stable, safe without refrigeration, and built from Carolina staples. Planning uses residents who can reach each hub by <b id="mealModeLabel">walking</b>, each assigned to their fastest hub.</p></div>
+          <div id="mealsControls" class="meals-controls">
+            <label>PLAN FOR<select id="mealGroup" aria-label="Population to plan meals for"></select></label>
+            <label>SHARE WHO WILL USE HUB MEALS: <output id="mealShareOut">20%</output><input id="mealShare" type="range" min="5" max="100" step="5" value="20"></label>
+            <label>DAYS OF SERVICE: <output id="mealDaysOut">3 days</output><input id="mealDays" type="range" min="1" max="14" step="1" value="3"></label>
+          </div>
+        </div>
+        <div class="headline-metrics">
+          <div><span>PEOPLE FED PER DAY</span><strong id="mealPeople">—</strong><small id="mealPeopleNote">—</small></div>
+          <div><span>PLANT-BASED MEALS</span><strong id="mealTotal">—</strong><small>3 meals a day for <b id="mealDaysLabel">3</b> days</small></div>
+          <div><span>CO₂e AVOIDED</span><strong id="mealCo2">—</strong><small id="mealCo2Note">vs. the same menu with animal protein</small></div>
+          <div><span>DRINKING WATER</span><strong id="mealWater">—</strong><small>gallons · 1 per person per day</small></div>
+        </div>
+        <div class="insight-grid meals-grid">
+          <article class="detail-card"><div class="detail-head"><div><p class="eyebrow">ONE-DAY HUB MENU</p><h3>Plant-based by default</h3></div></div><div id="mealMenu" class="meal-menu"></div><div class="chart-note">Swaps: sunflower seed butter and roasted chickpeas for peanut allergies; corn tortillas for gluten-free. The menu is vegan, so it also works for vegetarian, halal, kosher-style, and lactose-free diets. Nutrition is approximate, from USDA FoodData Central.</div></article>
+          <article class="detail-card"><div class="detail-head"><div><p class="eyebrow">HUB-BY-HUB PLAN</p><h3>Meals, food, and water per hub</h3></div></div><div id="hubMealTable" class="hub-meal-table"></div><div class="chart-note">People fed per day = residents in reach × share using hub meals. People beyond a site's on-site capacity estimate get grab-and-go kits. Food is served weight.</div></article>
+        </div>
+        <div class="meals-row">
+          <article class="detail-card"><div class="detail-head"><div><p class="eyebrow">NETWORK SHOPPING LIST</p><h3>What to stock</h3></div></div><ul id="shoppingList" class="shopping-list"></ul><div class="chart-note">Total for all selected hubs over the service period, in common retail sizes.</div></article>
+          <article class="detail-card"><div class="detail-head"><div><p class="eyebrow">COST</p><h3>Cost of 20 g of protein</h3></div></div><div id="proteinCost" class="group-chart"></div><div class="chart-note">U.S. city average retail prices, October 2026 (<a href="https://www.bls.gov/charts/consumer-price-index/consumer-price-index-average-price-data.htm" target="_blank" rel="noopener">BLS</a>); protein from <a href="https://fdc.nal.usda.gov/" target="_blank" rel="noopener">USDA FoodData Central</a>. Dried beans need a kitchen; canned beans cost more but are ready to eat.</div></article>
+          <article class="detail-card"><div class="detail-head"><div><p class="eyebrow">CLIMATE</p><h3>Food emissions per person-day</h3></div></div><div id="climateBars" class="group-chart"></div><div class="chart-note">kg CO₂e from ingredient weights × global average farm-to-retail factors (<a href="https://ourworldindata.org/environmental-impacts-of-food" target="_blank" rel="noopener">Poore &amp; Nemecek 2018, Our World in Data</a>). Car miles use EPA's ~400 g CO₂ per mile.</div></article>
+        </div>
+        <div class="why-plant">
+          <div><b>No refrigeration</b><p>When the power goes out, a refrigerator keeps food safe for about four hours. Every item on this menu is shelf-stable. <a href="https://www.ready.gov/food" target="_blank" rel="noopener">Ready.gov</a></p></div>
+          <div><b>Defaults work</b><p>Serving plant-based dishes by default raised plant-based choices from 26.9% to 57.6% in university dining halls and cut food emissions 23.6%. <a href="https://betterfoodfoundation.org/wp-content/uploads/2023/05/Exec-Summary_Serving-Up-Plants-by-Default.pdf" target="_blank" rel="noopener">Better Food Foundation, 2023</a></p></div>
+          <div><b>Proven at scale</b><p>NYC Health + Hospitals made plant-based meals the default and served 1.2 million of them: 36% lower carbon, 59¢ less per meal, over 90% satisfaction. <a href="https://www.nychealthandhospitals.org/pressrelease/nyc-health-hospitals-celebrates-1-2-million-plant-based-meals-served/" target="_blank" rel="noopener">NYC H+H, 2024</a></p></div>
+          <div><b>Disasters last weeks</b><p>After Hurricane Helene hit Asheville in 2024, World Central Kitchen served 1.7 million+ meals and 2.2 million+ gallons of water across the region. <a href="https://wck.org/relief/hurricane-helene/" target="_blank" rel="noopener">WCK</a></p></div>
+        </div>
+      </section>
+      <div class="notice"><span>✳</span><p><strong>Screening estimate.</strong> Results use prepared Census, ACS, heat, flood, walking, and scheduled-transit data. Meal quantities depend on the share of residents you expect to use hub meals. Compare scenarios here, then validate with local partners.</p></div>
     </section>
     <footer><span>RESILIENCE WITHIN REACH <b>•</b> ISEPS</span><span>Planning prototype · Data vintages vary by measure</span></footer>
   </main>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="app.js?v=20261106-3"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="app.js?v=20261208-1"></script><script src="meals.js?v=20261208-1"></script>
 </body>
 </html>
